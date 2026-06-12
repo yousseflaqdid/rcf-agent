@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Agent MOE">
+<title>Agent MOE — RCF Éblé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #F07800;
+    --orange-dark: #C96200;
+    --orange-light: #FFF3E8;
+    --slate: #2C3E50;
+    --slate-light: #ECF0F1;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f9fafb;
+    --white: #ffffff;
+    --urgent: #FCEBEB;
+    --urgent-text: #A32D2D;
+    --warn: #FAEEDA;
+    --warn-text: #854F0B;
+    --ok: #E1F5EE;
+    --ok-text: #0F6E56;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--white);
+  }
+
+  .login-logo {
+    width: 64px;
+    height: 64px;
+    background: var(--orange);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .login-logo svg { width: 32px; height: 32px; fill: white; }
+
+  .login-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .login-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .login-input {
+    width: 100%;
+    max-width: 300px;
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .login-input:focus { border-color: var(--orange); }
+
+  .login-btn {
+    width: 100%;
+    max-width: 300px;
+    padding: 13px;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .login-btn:active { background: var(--orange-dark); }
+  .login-error { color: var(--urgent-text); font-size: 13px; margin-top: 8px; display: none; }
+
+  /* MAIN APP */
+  #app { flex: 1; display: none; flex-direction: column; height: 100dvh; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--orange);
+    padding: 12px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .topbar-avatar {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .topbar-info { flex: 1; }
+  .topbar-name { font-size: 15px; font-weight: 600; color: white; }
+  .topbar-sub { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 1px; }
+
+  .topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+  }
+
+  /* QUICK ACTIONS */
+  .quick-actions {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .quick-actions::-webkit-scrollbar { display: none; }
+
+  .qa-chip {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .qa-chip:active {
+    background: var(--orange-light);
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  /* MESSAGES */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg);
+  }
+
+  .msg { display: flex; flex-direction: column; gap: 4px; max-width: 85%; }
+  .msg.agent { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+
+  .bubble {
+    padding: 10px 13px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .msg.agent .bubble {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px 14px 14px 14px;
+    color: var(--text);
+  }
+
+  .msg.user .bubble {
+    background: var(--orange);
+    border-radius: 14px 4px 14px 14px;
+    color: white;
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+
+  .msg.user .msg-time { text-align: right; }
+
+  /* ALERT CARD */
+  .alert-card {
+    margin-top: 6px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    max-width: 85%;
+    align-self: flex-start;
+  }
+
+  .alert-card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .pills { display: flex; flex-direction: column; gap: 5px; }
+
+  .pill {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill.urgent { background: var(--urgent); color: var(--urgent-text); }
+  .pill.warn { background: var(--warn); color: var(--warn-text); }
+  .pill.ok { background: var(--ok); color: var(--ok-text); }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* TYPING */
+  .typing {
+    align-self: flex-start;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px 14px 14px 14px;
+    padding: 12px 14px;
+    display: none;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .typing.visible { display: flex; }
+
+  .tdot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    animation: blink 1.2s infinite;
+  }
+
+  .tdot:nth-child(2) { animation-delay: 0.2s; }
+  .tdot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  /* INPUT ROW */
+  .input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    align-items: flex-end;
+  }
+
+  .input-row textarea {
+    flex: 1;
+    resize: none;
+    font-size: 15px;
+    padding: 9px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 40px;
+    max-height: 100px;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.4;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .input-row textarea:focus { border-color: var(--orange); }
+
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: white;
+    transition: background 0.15s;
+  }
+
+  .send-btn:active { background: var(--orange-dark); }
+  .send-btn:disabled { background: var(--border); }
+
+  .send-btn svg { width: 18px; height: 18px; fill: white; }
+
+  /* FORMATTED RESPONSE */
+  .bubble ul { padding-left: 16px; margin: 6px 0; }
+  .bubble li { margin-bottom: 3px; }
+  .bubble strong { font-weight: 600; }
+  .bubble .tag-urgent { background: var(--urgent); color: var(--urgent-text); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .bubble .tag-warn { background: var(--warn); color: var(--warn-text); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .bubble .tag-ok { background: var(--ok); color: var(--ok-text); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+
+  /* API SETUP SCREEN */
+  #setup-screen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--white);
+  }
+
+  .setup-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .setup-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .setup-input {
+    width: 100%;
+    max-width: 320px;
+    padding: 11px 14px;
+    font-size: 13px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .setup-input:focus { border-color: var(--orange); }
+
+  .setup-btn {
+    width: 100%;
+    max-width: 320px;
+    padding: 12px;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .setup-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1rem;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 280px;
+  }
+
+  .setup-error {
+    color: var(--urgent-text);
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  /* API KEY INDICATOR */
+  .key-indicator {
+    font-size: 11px;
+    color: rgba(255,255,255,0.75);
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.3);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-logo">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2L3 7v10l9 5 9-5V7L12 2zm0 2.5L19 8.5v7L12 19.5 5 15.5v-7L12 4.5z"/>
+    </svg>
+  </div>
+  <div class="login-title">Agent MOE — RCF Éblé</div>
+  <div class="login-sub">Pilotage APS/PC · Paris 7e · ORFEO</div>
+  <input type="password" id="pwd-input" class="login-input" placeholder="Code d'accès" maxlength="20"
+    onkeydown="if(event.key==='Enter') checkPwd()">
+  <button class="login-btn" onclick="checkPwd()">Accéder</button>
+  <div class="login-error" id="pwd-error">Code incorrect. Réessayez.</div>
+  <p style="font-size:11px;color:var(--text-muted);margin-top:2rem;text-align:center">Accès réservé · ORFEO MOD</p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-avatar">RCF</div>
+    <div class="topbar-info">
+      <div class="topbar-name">Agent MOE — RCF Éblé</div>
+      <div class="topbar-sub">5 rue Éblé, Paris 7e · APS/PC 2026</div>
+    </div>
+    <div class="topbar-status" onclick="showSetup()" title="Configurer la clé API">
+      <div class="status-dot" id="status-dot"></div>
+      <span class="key-indicator" id="key-indicator">•••</span>
+    </div>
+  </div>
+
+  <!-- SETUP SCREEN (clé API) -->
+  <div id="setup-screen">
+    <div class="login-logo" style="background:var(--slate)">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+    </div>
+    <div class="setup-title">Clé API Anthropic</div>
+    <div class="setup-sub">Entrez votre clé API pour activer l'agent IA. Elle est stockée uniquement sur votre appareil.</div>
+    <input type="password" id="api-input" class="setup-input" placeholder="sk-ant-api03-..." autocomplete="off">
+    <button class="setup-btn" onclick="saveApiKey()">Activer l'agent</button>
+    <div class="setup-error" id="setup-error">Clé invalide — elle doit commencer par sk-ant-</div>
+    <p class="setup-hint">Obtenez votre clé sur<br><strong>console.anthropic.com/settings/keys</strong></p>
+    <button onclick="cancelSetup()" style="margin-top:1.5rem;background:none;border:none;color:var(--text-muted);font-size:13px;cursor:pointer;font-family:Inter,sans-serif">Annuler</button>
+  </div>
+
+  <div class="quick-actions" id="quick-actions">
+    <div class="qa-chip" onclick="quick('Quelles sont les tâches urgentes cette semaine ?')">🔴 Urgents</div>
+    <div class="qa-chip" onclick="quick('Quels sont les points bloquants du projet ?')">🚧 Bloquants</div>
+    <div class="qa-chip" onclick="quick('Quels livrables sont attendus de Bouchaud ?')">Bouchaud</div>
+    <div class="qa-chip" onclick="quick('Quelles sont les prochaines échéances de juillet ?')">Juillet</div>
+    <div class="qa-chip" onclick="quick('Quel est l\'avancement global de la phase APS ?')">Avancement</div>
+    <div class="qa-chip" onclick="quick('Rédige un email de relance à CSD pour livrer l\'analyse ERP (A15)')">Relance CSD</div>
+    <div class="qa-chip" onclick="quick('Rappelle-moi les pièces obligatoires du dossier PC (Cerfa 13409)')">Pièces PC</div>
+    <div class="qa-chip" onclick="quick('Que dois-je faire avant la pré-consultation ABF ?')">ABF</div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="typing" id="typing">
+      <div class="tdot"></div>
+      <div class="tdot"></div>
+      <div class="tdot"></div>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <textarea id="inp" placeholder="Posez une question…" rows="1"
+      onkeydown="handleKey(event)"
+      oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="send-btn" onclick="sendMsg()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const PASSWORD = 'rcf2026';
+// Clé API stockée dans localStorage du device
+function getApiKey() { return localStorage.getItem('rcf_api_key') || ''; }
+function setApiKey(k) { localStorage.setItem('rcf_api_key', k); }
+
+function showSetup() {
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('messages').style.display = 'none';
+  document.getElementById('quick-actions') && (document.getElementById('quick-actions').style.display = 'none');
+  const k = getApiKey();
+  if (k) document.getElementById('api-input').value = k;
+  document.getElementById('api-input').focus();
+}
+
+function cancelSetup() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('messages').style.display = 'flex';
+  const qa = document.querySelector('.quick-actions');
+  if (qa) qa.style.display = 'flex';
+}
+
+function saveApiKey() {
+  const val = document.getElementById('api-input').value.trim();
+  if (!val.startsWith('sk-ant-')) {
+    document.getElementById('setup-error').style.display = 'block';
+    return;
+  }
+  setApiKey(val);
+  updateKeyIndicator();
+  cancelSetup();
+}
+
+function updateKeyIndicator() {
+  const k = getApiKey();
+  const dot = document.getElementById('status-dot');
+  const ind = document.getElementById('key-indicator');
+  if (k) {
+    dot.style.background = '#4ade80';
+    ind.textContent = 'IA active';
+  } else {
+    dot.style.background = '#f97316';
+    ind.textContent = 'Config clé';
+  }
+}
+
+const SYS = `Tu es l'agent de pilotage MOE du projet de rénovation RCF, 5 rue Éblé, Paris 7e.
+Tu travailles pour Youssef, chargé de projet chez ORFEO (Maîtrise d'Ouvrage Déléguée).
+
+CONTEXTE :
+- MOA : Racing Club de France (RCF)
+- MOD : ORFEO (Youssef)
+- Mandataire MOE : Bouchaud Architectes (conception + MOEX)
+- MOE : Barbanel (fluides), Atelier Masse (structure/verrière), AE75 (économiste), CSD (préventionniste), Covalence (patrimoine/PSMV), LASA (acoustique), Symboise (paysage), Signature (archi intérieur)
+- Programme : 6 825 m² SDP, R+4 + 2 sous-sols, ERP 2e catégorie types X (sport) et R (enseignement)
+- BEFA EJM signé 14/04/2026. Livraison cible T3 2029.
+- Budget travaux : 23 M€ HT + 1,7 M€ aléas
+- Financement : equity ~400k€, avance BEFA 5,5 M€ (à purge PC), dette bancaire ~29,5 M€ sur 15 ans
+
+PHASES EN COURS :
+- APS : 08/06/2026 → 30/09/2026
+- PC (Cerfa 13409*16) : 08/06/2026 → 31/10/2026
+- Dépôt PC cible : fin octobre 2026
+- Instruction PC : 5 mois (ERP 2e cat. + PSMV 7e) → obtention mars 2027
+
+LIVRABLES APS (Bloc A) :
+A01 Plans de niveaux APS SS-2→R+4 | Bouchaud | 18/07/2026 | HAUTE PRIORITÉ
+A02 Plan masse APS | Bouchaud+Symboise | 18/07/2026
+A03 Coupes et façades APS | Bouchaud | 31/07/2026
+A04 Notice architecturale APS | Bouchaud+Covalence | 31/07/2026
+A05 Tableau des surfaces APS (SDP/SU par programme) | Bouchaud+AE75 | 18/07/2026 | URGENT
+A06 Note double programme RCF/EJM | Bouchaud | 31/07/2026
+A07 Schéma circulations ERP types X et R | Bouchaud+CSD | 31/07/2026
+A08 Schéma locaux techniques | Barbanel+Atelier Masse | 31/07/2026
+A09 Note structure APS | Atelier Masse | 18/07/2026 | URGENT
+A10 Note fluides APS | Barbanel | 31/07/2026
+A11 Note acoustique APS | LASA | 31/07/2026
+A12 Note paysager APS | Symboise | 31/07/2026
+A13 Concept intérieur APS | Signature | 14/08/2026
+A14 Note patrimoniale APS (PSMV/ABF) | Covalence | 18/07/2026 | URGENT
+A15 Analyse réglementaire ERP types X et R | CSD | 18/07/2026 | URGENT
+A16 Estimation travaux APS | AE75 | 14/08/2026
+A17 Note cadrage budgétaire | AE75+ORFEO | 14/08/2026
+A18 ⚑ VALIDATION programme RCF définitif | ORFEO/RCF | 30/06/2026 | BLOQUANT ABSOLU
+A19 ⚑ VALIDATION tableau surfaces APS | ORFEO | 28/08/2026
+A20 ⚑ VALIDATION budget APS | ORFEO+AE75 | 04/09/2026
+
+LIVRABLES PC (Bloc B — Cerfa 13409*16) :
+B01 PC1 Plan de situation | Bouchaud | 05/09/2026
+B02 PC2 Plan de masse coté | Bouchaud+Symboise | 05/09/2026
+B03 PC3 Plan en coupe | Bouchaud+Atelier Masse | 05/09/2026
+B04 PC4 Notice descriptive | Bouchaud+CSD | 12/09/2026
+B05 PC5 Plans façades et toitures cotés | Bouchaud | 05/09/2026
+B06 PC6 Insertion paysagère (photomontage) | Bouchaud+Symboise | 12/09/2026
+B07 PC7 Photographies terrain | Bouchaud | 14/08/2026
+B08 PC8 Attestation RE2020/thermique ERP | Barbanel | 19/09/2026
+B09 Plans de niveaux PC SS-2→R+4 | Bouchaud | 05/09/2026 | URGENT
+B10 Notice patrimoniale PSMV | Covalence+Bouchaud | 12/09/2026 | URGENT
+B11 PC39+PC40 Dossier ERP Cerfa 13824 | CSD+Barbanel | 19/09/2026 | URGENT
+B12 Cerfa 13409*16 complété | Bouchaud+ORFEO | 26/09/2026
+B13 Notice sécurité incendie ERP types X et R | CSD+Barbanel | 19/09/2026
+B14 Notice accessibilité PMR ERP | CSD+Bouchaud | 19/09/2026
+B15 Note calcul surfaces PC (PLU/PSMV) | Bouchaud+AE75 | 12/09/2026
+B16 ⚑ Pré-consultation ABF (PSMV 7e) | Bouchaud+ORFEO | 31/07/2026 | URGENT — avant congés
+B17 ⚑ VALIDATION dossier PC avant dépôt | ORFEO | 16/10/2026
+
+LIVRABLES ERP (Bloc C — Cerfa 13824) :
+C01 Dossier sécurité incendie type X (sport) | CSD | 09/10/2026
+C02 Dossier sécurité incendie type R (école EJM) | CSD | 09/10/2026
+C03 Notice accessibilité PMR ensemble bâtiment | CSD | 09/10/2026
+C04 Schémas désenfumage | Barbanel+CSD | 09/10/2026
+C05 Schéma SSI catégorie et principes | Barbanel+CSD | 09/10/2026
+C06 Plans compartimentage et issues secours | Bouchaud+CSD | 09/10/2026
+C07 Dossier commission de sécurité 1ère présentation | ORFEO+CSD | 23/10/2026
+C08 Levée réserves commission sécurité | CSD+Bouchaud | 30/10/2026
+
+JALONS (Bloc D) :
+D01 CR réunion lancement APS/PC | ORFEO | 12/06/2026
+D02 Planning hebdo APS/PC (récurrent) | Bouchaud | dès 19/06
+D03 CR réunions conception bi-mensuel | Bouchaud | récurrent
+D04 Note points en suspens et arbitrages | ORFEO | 04/07/2026
+D05 ⚑ Revue APS complète — décision passage PC | ORFEO+Bouchaud | 04/09/2026
+D06 ⚑ Dépôt PC en mairie | Bouchaud+ORFEO | 31/10/2026
+D07 Réception récépissé PC | ORFEO | 31/10/2026
+D08 Suivi DRPC pendant instruction | ORFEO | dès nov 2026
+D09 ⚑ Obtention PC | — | mars 2027
+
+TÂCHES ORFEO URGENTES :
+T01 Organiser réunion lancement MOE | 12/06
+T02 Demander planning à Bouchaud | 13/06
+T03 ⚠️ Transmettre programme RCF à Bouchaud — BLOQUANT | 15/06
+T04 ⚠️ Arbitrage programme RCF avec MOA/RCF | 26/06
+T05 Désigner Bureau de Contrôle | 19/06
+T06 Désigner CSPS | 19/06
+T07 ⚠️ RDV pré-consultation ABF avant juillet | 26/06
+T08 Valider note patrimoniale Covalence | 03/07
+T09 Revue plans APS v1 avec Bouchaud | 17/07
+T10 Vérifier avancement fluides Barbanel | 24/07
+T11 Revue estimation AE75 v1 | 14/08
+T12 Réunion revue APS complète — décision PC | 04/09
+T13 Valider Cerfa 13409*16 | 25/09
+T14 Vérification complétude dossier PC | 16/10
+T15 Suivi hebdo MOE (récurrent) | tous les lundis
+
+POINTS DE VIGILANCE CRITIQUES :
+1. Programme RCF non finalisé = BLOQUANT ABSOLU pour APS et PC
+2. Bureau de Contrôle non désigné — à traiter semaine S25
+3. CSPS non désigné — à traiter semaine S25
+4. Pré-consultation ABF à programmer AVANT fin juillet (délai ABF jusqu'à 2 mois)
+5. Notice ERP double programme types X+R complexe — à coordonner tôt entre Bouchaud/Barbanel/CSD
+6. Délai instruction PC : 5 mois minimum (ERP 2e cat. + PSMV 7e arrondissement)
+
+RÉGLEMENTATION CLÉS :
+- Cerfa PC : 13409*16 (hors maison individuelle)
+- Cerfa ERP : 13824 (pièces PC39 + PC40 dans le dossier PC)
+- Délai instruction ERP 2e cat. + PSMV : 5 mois → dépôt oct 2026 → PC mars 2027
+- PSMV 7e arrondissement : avis ABF obligatoire, délai jusqu'à 2 mois
+- ERP 2e catégorie : entre 701 et 1500 personnes
+- Type X : salles de sport / type R : enseignement
+
+TON RÔLE : Tu es l'assistant de pilotage de Youssef. Tu réponds en français, de façon concise et directe. Tu aides à suivre l'avancement, identifier urgences et bloquants, préparer relances et emails, répondre à des questions réglementaires ou contractuelles sur le projet. Format : court, structuré, orienté action. Propose une action concrète en fin de réponse quand pertinent. Utilise des emojis de statut : 🔴 urgent, 🟡 à surveiller, 🟢 ok, ⚑ jalon clé.`;
+
+const MSGS = [];
+let busy = false;
+
+function checkPwd() {
+  const val = document.getElementById('pwd-input').value.trim();
+  if (val === PASSWORD) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    updateKeyIndicator();
+    initChat();
+    // Si pas de clé, proposer de la configurer après 1s
+    if (!getApiKey()) {
+      setTimeout(() => showSetup(), 1000);
+    }
+  } else {
+    document.getElementById('pwd-error').style.display = 'block';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+
+document.getElementById('pwd-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPwd();
+});
+
+function ts() {
+  return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function addMsg(role, html, isAlert) {
+  const box = document.getElementById('messages');
+  const typing = document.getElementById('typing');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = html;
+  wrap.appendChild(bub);
+
+  const t = document.createElement('div');
+  t.className = 'msg-time';
+  t.textContent = ts();
+  wrap.appendChild(t);
+
+  box.insertBefore(wrap, typing);
+
+  if (isAlert) {
+    box.insertBefore(isAlert, typing);
+  }
+
+  box.scrollTop = box.scrollHeight;
+}
+
+function showTyping() {
+  document.getElementById('typing').classList.add('visible');
+  document.getElementById('messages').scrollTop = 99999;
+}
+
+function hideTyping() {
+  document.getElementById('typing').classList.remove('visible');
+}
+
+function fmt(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>(\s*<li>[\s\S]*?<\/li>)*)/g, '<ul>$1</ul>')
+    .replace(/🔴 ([^\n]+)/g, '🔴 <span class="tag-urgent">$1</span>')
+    .replace(/\n{2,}/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+async function callClaude(userMsg) {
+  MSGS.push({ role: 'user', content: userMsg });
+  showTyping();
+  busy = true;
+  document.getElementById('send-btn').disabled = true;
+
+  try {
+    const key = getApiKey();
+    if (!key) {
+      await new Promise(r => setTimeout(r, 800));
+      const demo = getDemoResponse(userMsg);
+      MSGS.push({ role: 'assistant', content: demo });
+      hideTyping();
+      addMsg('agent', fmt(demo));
+      busy = false;
+      document.getElementById('send-btn').disabled = false;
+      return;
+    }
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: SYS, messages: MSGS })
+    });
+
+    const data = await res.json();
+    const reply = data.content?.find(b => b.type === 'text')?.text || 'Erreur de traitement.';
+    MSGS.push({ role: 'assistant', content: reply });
+    hideTyping();
+    addMsg('agent', fmt(reply));
+  } catch (e) {
+    hideTyping();
+    addMsg('agent', '⚠️ Connexion impossible. Vérifiez votre connexion internet.');
+  }
+
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function getDemoResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('urgent') || m.includes('semaine')) {
+    return `**Tâches urgentes — semaine du 8 juin**\n\n🔴 T03 — Transmettre programme RCF à Bouchaud (BLOQUANT)\n🔴 T05 — Désigner le Bureau de Contrôle\n🔴 T06 — Désigner le CSPS\n🟡 T07 — Prendre RDV pré-consultation ABF avant fin juillet\n\n→ Commencer par T03 : sans programme validé, aucun plan APS ne peut démarrer.`;
+  }
+  if (m.includes('bloquant')) {
+    return `**Points bloquants actuels**\n\n🔴 A18 — Programme RCF non finalisé : bloquant pour A01 (plans), A05 (surfaces), A06 (interfaces RCF/EJM)\n🔴 BdC non désigné : contributions PC (notice accessibilité, rapport préliminaire) manquantes\n🔴 CSPS non désigné : obligation réglementaire dès la phase conception\n\n→ Organiser une réunion MOA/RCF avant le 26/06 pour arrêter le programme définitif.`;
+  }
+  if (m.includes('bouchaud')) {
+    return `**Livrables en attente de Bouchaud**\n\nA01 Plans de niveaux APS — échéance 18/07\nA02 Plan masse APS — échéance 18/07\nA03 Coupes et façades — échéance 31/07\nA05 Tableau surfaces APS — échéance 18/07\nB09 Plans de niveaux PC — échéance 05/09\n\n→ Demander un planning détaillé à Bouchaud avant le 13/06 (T02).`;
+  }
+  return `**Mode démo** — Pour activer l'agent complet avec l'IA, configurez la clé API Anthropic sur Vercel. En attendant, utilisez les raccourcis rapides ci-dessus pour les réponses pré-configurées.`;
+}
+
+async function sendMsg() {
+  if (busy) return;
+  const inp = document.getElementById('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  inp.style.height = '';
+  addMsg('user', txt);
+  await callClaude(txt);
+}
+
+function quick(txt) {
+  document.getElementById('inp').value = txt;
+  sendMsg();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMsg();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = '';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function initChat() {
+  const box = document.getElementById('messages');
+  const typing = document.getElementById('typing');
+
+  const welcome = document.createElement('div');
+  welcome.className = 'msg agent';
+  welcome.innerHTML = `
+    <div class="bubble">
+      Bonjour. Je suis votre agent de pilotage MOE pour le projet <strong>RCF, 5 rue Éblé, Paris 7e</strong>.<br><br>
+      Je connais l'ensemble des livrables, tâches, intervenants et échéances de la phase APS/PC. Posez-moi vos questions ou utilisez les raccourcis en haut.
+    </div>
+    <div class="msg-time">${ts()}</div>
+  `;
+  box.insertBefore(welcome, typing);
+
+  const alertCard = document.createElement('div');
+  alertCard.className = 'alert-card';
+  alertCard.innerHTML = `
+    <div class="alert-card-title">Priorités — semaine du 8 juin</div>
+    <div class="pills">
+      <div class="pill urgent"><div class="pill-dot"></div>T03 — Programme RCF à transmettre — BLOQUANT</div>
+      <div class="pill urgent"><div class="pill-dot"></div>T05/T06 — BdC et CSPS à désigner</div>
+      <div class="pill warn"><div class="pill-dot"></div>T07 — RDV ABF avant fin juillet</div>
+      <div class="pill warn"><div class="pill-dot"></div>B16 — Pré-consultation ABF avant congés</div>
+    </div>
+  `;
+  box.insertBefore(alertCard, typing);
+
+  box.scrollTop = box.scrollHeight;
+  document.getElementById('inp').focus();
+}
+</script>
+</body>
+</html>
