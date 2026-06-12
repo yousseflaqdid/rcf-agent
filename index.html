@@ -365,87 +365,12 @@
   .bubble .tag-warn { background: var(--warn); color: var(--warn-text); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; }
   .bubble .tag-ok { background: var(--ok); color: var(--ok-text); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 500; }
 
-  /* API SETUP SCREEN */
-  #setup-screen {
-    flex: 1;
-    display: none;
-    flex-direction: column;
+  .online-badge {
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    background: var(--white);
-  }
-
-  .setup-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--slate);
-    margin-bottom: 6px;
-    text-align: center;
-  }
-
-  .setup-sub {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 1.5rem;
-    text-align: center;
-    line-height: 1.5;
-  }
-
-  .setup-input {
-    width: 100%;
-    max-width: 320px;
-    padding: 11px 14px;
-    font-size: 13px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    outline: none;
-    font-family: 'Inter', sans-serif;
-    margin-bottom: 10px;
-    color: var(--text);
-  }
-
-  .setup-input:focus { border-color: var(--orange); }
-
-  .setup-btn {
-    width: 100%;
-    max-width: 320px;
-    padding: 12px;
-    background: var(--orange);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: 'Inter', sans-serif;
-  }
-
-  .setup-hint {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 1rem;
-    text-align: center;
-    line-height: 1.5;
-    max-width: 280px;
-  }
-
-  .setup-error {
-    color: var(--urgent-text);
-    font-size: 12px;
-    margin-top: 6px;
-    display: none;
-  }
-
-  /* API KEY INDICATOR */
-  .key-indicator {
-    font-size: 11px;
-    color: rgba(255,255,255,0.75);
-    cursor: pointer;
-    padding: 3px 7px;
-    border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.3);
-    white-space: nowrap;
+    gap: 5px;
   }
 </style>
 </head>
@@ -475,24 +400,10 @@
       <div class="topbar-name">Agent MOE — RCF Éblé</div>
       <div class="topbar-sub">5 rue Éblé, Paris 7e · APS/PC 2026</div>
     </div>
-    <div class="topbar-status" onclick="showSetup()" title="Configurer la clé API">
+    <div class="online-badge">
       <div class="status-dot" id="status-dot"></div>
-      <span class="key-indicator" id="key-indicator">•••</span>
+      <span id="status-label">En ligne</span>
     </div>
-  </div>
-
-  <!-- SETUP SCREEN (clé API) -->
-  <div id="setup-screen">
-    <div class="login-logo" style="background:var(--slate)">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
-    </div>
-    <div class="setup-title">Clé API Anthropic</div>
-    <div class="setup-sub">Entrez votre clé API pour activer l'agent IA. Elle est stockée uniquement sur votre appareil.</div>
-    <input type="password" id="api-input" class="setup-input" placeholder="sk-ant-api03-..." autocomplete="off">
-    <button class="setup-btn" onclick="saveApiKey()">Activer l'agent</button>
-    <div class="setup-error" id="setup-error">Clé invalide — elle doit commencer par sk-ant-</div>
-    <p class="setup-hint">Obtenez votre clé sur<br><strong>console.anthropic.com/settings/keys</strong></p>
-    <button onclick="cancelSetup()" style="margin-top:1.5rem;background:none;border:none;color:var(--text-muted);font-size:13px;cursor:pointer;font-family:Inter,sans-serif">Annuler</button>
   </div>
 
   <div class="quick-actions" id="quick-actions">
@@ -526,49 +437,7 @@
 
 <script>
 const PASSWORD = 'rcf2026';
-// Clé API stockée dans localStorage du device
-function getApiKey() { return localStorage.getItem('rcf_api_key') || ''; }
-function setApiKey(k) { localStorage.setItem('rcf_api_key', k); }
 
-function showSetup() {
-  document.getElementById('setup-screen').style.display = 'flex';
-  document.getElementById('messages').style.display = 'none';
-  document.getElementById('quick-actions') && (document.getElementById('quick-actions').style.display = 'none');
-  const k = getApiKey();
-  if (k) document.getElementById('api-input').value = k;
-  document.getElementById('api-input').focus();
-}
-
-function cancelSetup() {
-  document.getElementById('setup-screen').style.display = 'none';
-  document.getElementById('messages').style.display = 'flex';
-  const qa = document.querySelector('.quick-actions');
-  if (qa) qa.style.display = 'flex';
-}
-
-function saveApiKey() {
-  const val = document.getElementById('api-input').value.trim();
-  if (!val.startsWith('sk-ant-')) {
-    document.getElementById('setup-error').style.display = 'block';
-    return;
-  }
-  setApiKey(val);
-  updateKeyIndicator();
-  cancelSetup();
-}
-
-function updateKeyIndicator() {
-  const k = getApiKey();
-  const dot = document.getElementById('status-dot');
-  const ind = document.getElementById('key-indicator');
-  if (k) {
-    dot.style.background = '#4ade80';
-    ind.textContent = 'IA active';
-  } else {
-    dot.style.background = '#f97316';
-    ind.textContent = 'Config clé';
-  }
-}
 
 const SYS = `Tu es l'agent de pilotage MOE du projet de rénovation RCF, 5 rue Éblé, Paris 7e.
 Tu travailles pour Youssef, chargé de projet chez ORFEO (Maîtrise d'Ouvrage Déléguée).
@@ -694,12 +563,7 @@ function checkPwd() {
   if (val === PASSWORD) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
-    updateKeyIndicator();
     initChat();
-    // Si pas de clé, proposer de la configurer après 1s
-    if (!getApiKey()) {
-      setTimeout(() => showSetup(), 1000);
-    }
   } else {
     document.getElementById('pwd-error').style.display = 'block';
     document.getElementById('pwd-input').value = '';
@@ -767,26 +631,13 @@ async function callClaude(userMsg) {
   document.getElementById('send-btn').disabled = true;
 
   try {
-    const key = getApiKey();
-    if (!key) {
-      await new Promise(r => setTimeout(r, 800));
-      const demo = getDemoResponse(userMsg);
-      MSGS.push({ role: 'assistant', content: demo });
-      hideTyping();
-      addMsg('agent', fmt(demo));
-      busy = false;
-      document.getElementById('send-btn').disabled = false;
-      return;
-    }
-
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: SYS, messages: MSGS })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: MSGS, system: SYS })
     });
-
     const data = await res.json();
-    const reply = data.content?.find(b => b.type === 'text')?.text || 'Erreur de traitement.';
+    const reply = data.content?.find(b => b.type === 'text')?.text || data.error || 'Erreur de traitement.';
     MSGS.push({ role: 'assistant', content: reply });
     hideTyping();
     addMsg('agent', fmt(reply));
@@ -799,19 +650,6 @@ async function callClaude(userMsg) {
   document.getElementById('send-btn').disabled = false;
 }
 
-function getDemoResponse(msg) {
-  const m = msg.toLowerCase();
-  if (m.includes('urgent') || m.includes('semaine')) {
-    return `**Tâches urgentes — semaine du 8 juin**\n\n🔴 T03 — Transmettre programme RCF à Bouchaud (BLOQUANT)\n🔴 T05 — Désigner le Bureau de Contrôle\n🔴 T06 — Désigner le CSPS\n🟡 T07 — Prendre RDV pré-consultation ABF avant fin juillet\n\n→ Commencer par T03 : sans programme validé, aucun plan APS ne peut démarrer.`;
-  }
-  if (m.includes('bloquant')) {
-    return `**Points bloquants actuels**\n\n🔴 A18 — Programme RCF non finalisé : bloquant pour A01 (plans), A05 (surfaces), A06 (interfaces RCF/EJM)\n🔴 BdC non désigné : contributions PC (notice accessibilité, rapport préliminaire) manquantes\n🔴 CSPS non désigné : obligation réglementaire dès la phase conception\n\n→ Organiser une réunion MOA/RCF avant le 26/06 pour arrêter le programme définitif.`;
-  }
-  if (m.includes('bouchaud')) {
-    return `**Livrables en attente de Bouchaud**\n\nA01 Plans de niveaux APS — échéance 18/07\nA02 Plan masse APS — échéance 18/07\nA03 Coupes et façades — échéance 31/07\nA05 Tableau surfaces APS — échéance 18/07\nB09 Plans de niveaux PC — échéance 05/09\n\n→ Demander un planning détaillé à Bouchaud avant le 13/06 (T02).`;
-  }
-  return `**Mode démo** — Pour activer l'agent complet avec l'IA, configurez la clé API Anthropic sur Vercel. En attendant, utilisez les raccourcis rapides ci-dessus pour les réponses pré-configurées.`;
-}
 
 async function sendMsg() {
   if (busy) return;
